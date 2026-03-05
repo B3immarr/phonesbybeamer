@@ -1,0 +1,15 @@
+yourdomain.com {
+    # Storefront — strip /phones prefix before proxying
+    handle_path /phones* {
+        reverse_proxy 127.0.0.1:3000
+    }
+
+    # Admin panel — strip /phonesadmin prefix, rewrite to /admin
+    handle_path /phonesadmin* {
+        rewrite * /admin{path}
+        reverse_proxy 127.0.0.1:3000
+    }
+
+    # Optional: serve a root page or redirect /phones
+    redir / /phones 302
+}

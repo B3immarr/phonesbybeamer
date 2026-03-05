@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — phonesbybeamer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'><rect x='5' y='2' width='14' height='20' rx='2'/><circle cx='12' cy='18' r='1'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+[data-theme="light"]{
+  --bg:#F5F5F7;--surface:#FFFFFF;--surface2:#F5F5F7;--surface3:#EBEBED;
+  --text:#1D1D1F;--text2:#6E6E73;--text3:#AEAEB2;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --invert:#1D1D1F;--inv-text:#FFFFFF;
+  --accent:#0071E3;--accent-bg:rgba(0,113,227,0.08);
+  --sh-sm:0 1px 4px rgba(0,0,0,0.06),0 2px 10px rgba(0,0,0,0.04);
+  --sh:0 4px 24px rgba(0,0,0,0.09);--sh-lg:0 16px 56px rgba(0,0,0,0.16);
+  --sidebar-bg:#FFFFFF;
+}
+[data-theme="dark"]{
+  --bg:#000000;--surface:#1C1C1E;--surface2:#2C2C2E;--surface3:#3A3A3C;
+  --text:#F5F5F7;--text2:#AEAEB2;--text3:#636366;
+  --border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.16);
+  --invert:#F5F5F7;--inv-text:#1D1D1F;
+  --accent:#0A84FF;--accent-bg:rgba(10,132,255,0.14);
+  --sh-sm:0 1px 4px rgba(0,0,0,0.4),0 2px 10px rgba(0,0,0,0.25);
+  --sh:0 4px 24px rgba(0,0,0,0.5);--sh-lg:0 16px 56px rgba(0,0,0,0.7);
+  --sidebar-bg:#111111;
+}
+:root{--t:.18s ease;--r:12px;--sidebar:220px;}
+html,body{height:100%;-webkit-font-smoothing:antialiased;}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);display:flex;transition:background .3s,color .3s;}
+button,input,select,textarea{font-family:inherit;}
+button{cursor:pointer;border:none;background:none;}
+a{color:inherit;text-decoration:none;}
+
+/* LOGIN */
+#ls{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;transition:background .3s;}
+.lw{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:44px 38px;width:100%;max-width:360px;box-shadow:var(--sh-lg);text-align:center;}
+.ll{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:6px;}
+.li{width:28px;height:28px;background:var(--text);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--bg);transition:background .3s;}
+.ll span{font-size:1rem;font-weight:700;letter-spacing:-.03em;}
+.lw .sub{color:var(--text3);font-size:.8rem;margin-bottom:28px;}
+.lw input{width:100%;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:.88rem;outline:none;background:var(--surface2);color:var(--text);transition:border-color var(--t),box-shadow var(--t);margin-bottom:12px;}
+.lw input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);background:var(--surface);}
+.btn-login{width:100%;background:var(--invert);color:var(--inv-text);border-radius:10px;padding:12px;font-size:.88rem;font-weight:700;transition:opacity var(--t);}
+.btn-login:hover{opacity:.82;}
+.lerr{color:#FF3B30;font-size:.76rem;margin-top:9px;min-height:18px;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);min-height:100vh;background:var(--sidebar-bg);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;z-index:50;display:flex;flex-direction:column;transition:background .3s;}
+.sb-logo{padding:20px 18px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);}
+.sb-logo span{font-size:.9rem;font-weight:700;letter-spacing:-.03em;}
+.sb-nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:3px;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;font-size:.83rem;color:var(--text2);cursor:pointer;transition:all var(--t);border:none;background:none;text-align:left;width:100%;}
+.ni:hover{color:var(--text);background:var(--surface2);}
+.ni.on{color:var(--text);background:var(--surface2);font-weight:600;}
+.ni svg{flex-shrink:0;color:var(--text3);}
+.ni.on svg{color:var(--text);}
+.sb-bottom{padding:14px 12px;border-top:1px solid var(--border);}
+.sb-btn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:9px;border:none;font-family:inherit;font-size:.8rem;cursor:pointer;transition:all var(--t);margin-bottom:3px;}
+.sb-store{background:var(--accent-bg);color:var(--accent);font-weight:600;}
+.sb-store:hover{background:rgba(0,113,227,.15);}
+[data-theme="dark"] .sb-store:hover{background:rgba(10,132,255,.2);}
+.sb-theme{background:none;color:var(--text2);}
+.sb-theme:hover{color:var(--text);background:var(--surface2);}
+.sb-logout{background:none;color:var(--text3);}
+.sb-logout:hover{color:#FF3B30;background:rgba(255,59,48,.08);}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;min-height:100vh;padding:28px 32px;}
+.page{display:none;}
+.page.on{display:block;}
+
+/* STAT CARDS */
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:28px;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 14px;display:flex;align-items:center;gap:12px;}
+.sc-icon{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text2);}
+.sc-n{font-size:1.7rem;font-weight:800;letter-spacing:-.05em;line-height:1;}
+.sc-l{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-top:2px;}
+
+/* SECTION HEADER */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
+.sec-ttl{font-size:1.6rem;font-weight:800;letter-spacing:-.04em;}
+.btn-p{display:flex;align-items:center;gap:7px;background:var(--invert);color:var(--inv-text);border:none;border-radius:9px;padding:9px 16px;font-size:.8rem;font-weight:700;cursor:pointer;transition:opacity var(--t);}
+.btn-p:hover{opacity:.82;}
+
+/* TABLE */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.adm-tbl{width:100%;border-collapse:collapse;}
+.adm-tbl thead th{padding:10px 14px;text-align:left;font-size:.6rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);background:var(--surface2);}
+.adm-tbl tbody tr{border-bottom:1px solid var(--border);transition:background var(--t);}
+.adm-tbl tbody tr:last-child{border-bottom:none;}
+.adm-tbl tbody tr:hover{background:var(--surface2);}
+.adm-tbl td{padding:11px 14px;font-size:.83rem;vertical-align:middle;}
+.th-c{display:flex;align-items:center;gap:11px;}
+.th-img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--surface2);flex-shrink:0;}
+.th-ph{width:44px;height:44px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--text3);flex-shrink:0;}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:100px;font-size:.68rem;font-weight:700;}
+.pill-g{background:rgba(48,209,88,.1);color:#30D158;}
+.pill-r{background:rgba(255,59,48,.1);color:#FF3B30;}
+.pill-gr{background:var(--surface2);color:var(--text3);}
+.t-acts{display:flex;gap:6px;align-items:center;}
+.ib{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all var(--t);color:var(--text2);}
+.ib:hover{background:var(--surface2);border-color:var(--border2);}
+.ib.del:hover{background:rgba(255,59,48,.08);border-color:rgba(255,59,48,.2);color:#FF3B30;}
+.tog{width:36px;height:20px;border-radius:10px;border:none;cursor:pointer;position:relative;transition:background var(--t);flex-shrink:0;}
+.tog.on{background:var(--accent);}
+.tog.off{background:var(--surface3);}
+.tog::after{content:'';position:absolute;top:2px;width:16px;height:16px;border-radius:50%;background:white;transition:left var(--t);}
+.tog.on::after{left:18px;}
+.tog.off::after{left:2px;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-bg.open{opacity:1;pointer-events:all;}
+.form-m{background:var(--surface);border-radius:18px;box-shadow:var(--sh-lg);border:1px solid var(--border);width:100%;max-width:740px;max-height:92vh;overflow-y:auto;padding:28px;position:relative;}
+.form-m h3{font-size:1.35rem;font-weight:800;letter-spacing:-.04em;margin-bottom:22px;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.ff{grid-column:1/-1;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);display:flex;align-items:center;gap:5px;}
+.field input,.field select,.field textarea{border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:.86rem;outline:none;background:var(--surface2);color:var(--text);transition:border-color var(--t),box-shadow var(--t);}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);background:var(--surface);}
+.field textarea{resize:vertical;min-height:76px;}
+.f-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:22px;padding-top:18px;border-top:1px solid var(--border);}
+.btn-cancel{background:none;border:1px solid var(--border);border-radius:9px;padding:9px 18px;font-size:.83rem;font-weight:600;cursor:pointer;color:var(--text);transition:all var(--t);}
+.btn-cancel:hover{background:var(--surface2);}
+
+/* BATTERY SVG FIELD */
+.batt-field-wrap{display:flex;align-items:center;gap:10px;}
+.batt-field-wrap input{flex:1;}
+.batt-preview{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--text2);font-weight:600;white-space:nowrap;}
+
+/* PHONE TEMPLATES */
+.tmpl-section{margin-bottom:18px;}
+.tmpl-label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.tmpl-grid{display:flex;flex-wrap:wrap;gap:6px;}
+.tmpl-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:.78rem;font-weight:500;color:var(--text2);cursor:pointer;transition:all var(--t);display:flex;align-items:center;gap:5px;}
+.tmpl-btn:hover{background:var(--invert);color:var(--inv-text);border-color:var(--invert);}
+
+/* FEATURES */
+.feat-presets{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.fp{background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:4px 10px;font-size:.72rem;font-weight:500;color:var(--text2);cursor:pointer;transition:all var(--t);display:flex;align-items:center;gap:4px;}
+.fp:hover{background:var(--invert);color:var(--inv-text);}
+.fp.used{opacity:.35;pointer-events:none;}
+.tag-iw{display:flex;gap:7px;}
+.tag-iw input{flex:1;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:4px 10px;font-size:.74rem;font-weight:600;color:var(--text2);}
+.tag button{background:none;border:none;cursor:pointer;color:var(--text3);line-height:1;font-size:1rem;transition:color var(--t);}
+.tag button:hover{color:var(--text);}
+
+/* IMAGE UPLOAD */
+.drop{border:1.5px dashed var(--border2);border-radius:11px;padding:24px;text-align:center;cursor:pointer;background:var(--surface2);transition:all var(--t);}
+.drop:hover,.drop.drag{border-color:var(--accent);background:var(--accent-bg);}
+.drop svg{color:var(--text3);margin:0 auto 8px;display:block;}
+.drop p{font-size:.83rem;color:var(--text3);}
+.drop span{color:var(--accent);font-weight:600;}
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:11px;}
+.img-item{position:relative;border-radius:9px;overflow:hidden;border:2px solid var(--border);aspect-ratio:1;}
+.img-item img{width:100%;height:100%;object-fit:cover;}
+.img-item.prim{border-color:var(--invert);}
+.img-acts{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity var(--t);display:flex;align-items:center;justify-content:center;gap:5px;flex-direction:column;}
+.img-item:hover .img-acts{opacity:1;}
+.ia-btn{background:white;color:#111;border:none;border-radius:6px;padding:4px 8px;font-size:.65rem;font-weight:700;cursor:pointer;}
+.prim-lbl{position:absolute;bottom:4px;left:4px;background:var(--invert);color:var(--inv-text);font-size:.55rem;font-weight:800;padding:2px 5px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase;}
+.upl-ind{font-size:.76rem;color:var(--accent);display:flex;align-items:center;gap:6px;margin-top:7px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SETTINGS */
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:18px;}
+.scard h3{font-size:1.05rem;font-weight:700;letter-spacing:-.02em;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.scard h3 svg{color:var(--text3);}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.ss{display:flex;justify-content:flex-end;margin-top:14px;}
+
+/* MISC */
+.divider{height:1px;background:var(--border);margin:18px 0;}
+.empty-r{text-align:center;padding:44px;color:var(--text3);}
+.srch-adm{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:0 11px;max-width:240px;}
+.srch-adm svg{color:var(--text3);flex-shrink:0;}
+.srch-adm input{border:none;background:none;outline:none;font-size:.83rem;padding:8px 0;color:var(--text);width:100%;}
+.notif{position:fixed;bottom:22px;right:22px;background:var(--invert);color:var(--inv-text);border-radius:10px;padding:11px 18px;font-size:.82rem;font-weight:600;z-index:999;transform:translateY(16px);opacity:0;pointer-events:none;transition:all .28s;max-width:300px;display:flex;align-items:center;gap:8px;}
+.notif.show{transform:translateY(0);opacity:1;}
+.notif.err{background:#FF3B30;color:white;}
+
+@media(max-width:860px){
+  .sidebar{width:56px;}
+  .sb-logo span,.ni span,.sb-btn span{display:none;}
+  .main{margin-left:56px;padding:18px;}
+  .fg{grid-template-columns:1fr;}
+  .sg{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="ls">
+  <div class="lw">
+    <div class="ll">
+      <div class="li"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg></div>
+      <span>phonesbybeamer</span>
+    </div>
+    <p class="sub">Admin access only</p>
+    <input type="password" id="lpw" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn-login" onclick="doLogin()">Sign in</button>
+    <div class="lerr" id="lerr"></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="li"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg></div>
+    <span>phonesbybeamer</span>
+  </div>
+  <nav class="sb-nav">
+    <button class="ni on" onclick="showP('dash')" id="ni-dash">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="ni" onclick="showP('phones')" id="ni-phones">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+      <span>Phones</span>
+    </button>
+    <button class="ni" onclick="showP('settings')" id="ni-settings">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+  <div class="sb-bottom">
+    <a href="/phones" class="sb-btn sb-store" target="_blank">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      <span>View Store</span>
+    </a>
+    <button class="sb-btn sb-theme" onclick="toggleTheme()">
+      <svg id="thAdm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <span id="thLbl">Light mode</span>
+    </button>
+    <button class="sb-btn sb-logout" onclick="doLogout()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Logout</span>
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page on" id="page-dash">
+    <h1 style="font-size:1.8rem;font-weight:800;letter-spacing:-.04em;margin-bottom:24px;">Dashboard</h1>
+    <div class="stat-cards">
+      <div class="sc">
+        <div class="sc-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg></div>
+        <div><span class="sc-n" id="ds-tot">—</span><span class="sc-l">Total</span></div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div><span class="sc-n" id="ds-avl">—</span><span class="sc-l">Available</span></div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
+        <div><span class="sc-n" id="ds-sol">—</span><span class="sc-l">Sold</span></div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div><span class="sc-n" id="ds-fea">—</span><span class="sc-l">Featured</span></div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div>
+        <div><span class="sc-n" id="ds-brn">—</span><span class="sc-l">Brands</span></div>
+      </div>
+    </div>
+    <p style="color:var(--text3);font-size:.85rem;">Head to <strong style="color:var(--text2);cursor:pointer;" onclick="showP('phones')">Phones</strong> to manage listings.</p>
+  </div>
+
+  <!-- PHONES -->
+  <div class="page" id="page-phones">
+    <div class="sec-hd">
+      <h1 class="sec-ttl">Phones</h1>
+      <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;">
+        <div class="srch-adm">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="admSrch" placeholder="Search…" oninput="filterTbl()">
+        </div>
+        <button class="btn-p" onclick="openForm(null)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Phone
+        </button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="adm-tbl">
+        <thead>
+          <tr>
+            <th>Phone</th><th>Brand</th><th>Storage</th><th>Condition</th>
+            <th>Price</th><th>Featured</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ptbody"><tr><td colspan="8" class="empty-r">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <h1 style="font-size:1.8rem;font-weight:800;letter-spacing:-.04em;margin-bottom:24px;">Settings</h1>
+    <div class="scard">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Business Info
+      </h3>
+      <div class="sg">
+        <div class="field"><label>Business Name</label><input type="text" id="s-biz"></div>
+        <div class="field"><label>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.44 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.4a16 16 0 0 0 6 6l.8-.8a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 15.92z"/></svg>
+          WhatsApp Number</label><input type="tel" id="s-wa" placeholder="254700000000"></div>
+        <div class="field" style="grid-column:1/-1"><label>Tagline</label><input type="text" id="s-tag"></div>
+        <div class="field" style="grid-column:1/-1"><label>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Location</label><input type="text" id="s-loc"></div>
+      </div>
+      <div class="ss">
+        <button class="btn-p" onclick="saveSettings()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- PHONE FORM MODAL -->
+<div class="modal-bg" id="formModal">
+  <div class="form-m">
+    <h3 id="fmTitle">Add Phone</h3>
+
+    <!-- BRAND PICKER -->
+    <div class="tmpl-section">
+      <div class="tmpl-label">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        Select Brand
+      </div>
+      <div class="tmpl-grid" id="brandPicker"></div>
+    </div>
+
+    <!-- MODEL PICKER -->
+    <div class="tmpl-section" id="modelSection" style="display:none;">
+      <div class="tmpl-label">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+        Quick Select Model
+      </div>
+      <div class="tmpl-grid" id="modelPicker"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <form id="phoneForm" onsubmit="submitForm(event)">
+      <div class="fg">
+        <div class="field">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            Brand *
+          </label>
+          <select id="f-brand" required onchange="onBrandChange()">
+            <option value="">Select…</option>
+            <option>Apple</option><option>Samsung</option><option>Google</option><option>OnePlus</option>
+            <option>Nothing</option><option>Xiaomi</option><option>Huawei</option><option>Oppo</option>
+            <option>Vivo</option><option>Motorola</option><option>Sony</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+            Model *
+          </label>
+          <input type="text" id="f-model" required placeholder="e.g. iPhone 16 Pro Max">
+        </div>
+        <div class="field">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+            Storage
+          </label>
+          <select id="f-storage">
+            <option value="">—</option>
+            <option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Condition *
+          </label>
+          <select id="f-cond" required>
+            <option value="">Select…</option>
+            <option>Brand New</option><option>Like New</option><option>Excellent</option><option>Good</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            Color
+          </label>
+          <input type="text" id="f-color" placeholder="e.g. Natural Titanium">
+        </div>
+        <div class="field">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Price (KES) *
+          </label>
+          <input type="number" id="f-price" required min="0" placeholder="150000">
+        </div>
+
+        <!-- BATTERY FIELD WITH SVG -->
+        <div class="field ff">
+          <label>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/></svg>
+            Battery Health (%)
+          </label>
+          <div class="batt-field-wrap">
+            <input type="number" id="f-batt" min="1" max="100" placeholder="92" oninput="updateBattPreview()">
+            <div class="batt-preview" id="battPreview">
+              <!-- SVG injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            Source
+          </label>
+          <input type="text" id="f-src" value="Dubai Stock">
+        </div>
+        <div class="field">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Warranty
+          </label>
+          <input type="text" id="f-warr" placeholder="3 months">
+        </div>
+
+        <div class="field ff">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+            Description
+          </label>
+          <textarea id="f-desc" rows="3" placeholder="Optional — describe the phone's condition, history, accessories included, etc."></textarea>
+        </div>
+
+        <!-- FEATURES WITH PRESETS -->
+        <div class="field ff">
+          <label>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Features
+          </label>
+          <p style="font-size:.72rem;color:var(--text3);margin-bottom:7px;">Tap to add, or type your own below.</p>
+          <div class="feat-presets" id="featPresets"></div>
+          <div class="tag-iw" style="margin-top:7px;">
+            <input type="text" id="f-fin" placeholder="Custom feature…" onkeydown="addFeat(event)">
+            <button type="button" class="btn-p" onclick="addFeatBtn()" style="padding:9px 13px;flex-shrink:0;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <div class="tags" id="f-feats"></div>
+        </div>
+
+        <div class="field" style="flex-direction:row;align-items:center;gap:10px;">
+          <label style="margin:0;font-size:.75rem;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Featured
+          </label>
+          <input type="checkbox" id="f-feat" style="width:16px;height:16px;cursor:pointer;">
+        </div>
+        <div class="field" style="flex-direction:row;align-items:center;gap:10px;">
+          <label style="margin:0;font-size:.75rem;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            Mark as Sold
+          </label>
+          <input type="checkbox" id="f-sold" style="width:16px;height:16px;cursor:pointer;">
+        </div>
+      </div>
+
+      <!-- IMAGE UPLOAD -->
+      <div style="margin-top:22px;">
+        <p style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:9px;display:flex;align-items:center;gap:5px;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Images (up to 15)
+        </p>
+        <div class="drop" id="dropZ" onclick="document.getElementById('imgIn').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+          <p>Drag & drop or <span>browse files</span></p>
+        </div>
+        <input type="file" id="imgIn" multiple accept="image/*" onchange="handleFiles(this.files)" style="display:none">
+        <div class="upl-ind" id="uplInd" style="display:none">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          Uploading…
+        </div>
+        <div class="img-grid" id="imgGrid"></div>
+      </div>
+
+      <div class="f-acts">
+        <button type="button" class="btn-cancel" onclick="closeForm()">Cancel</button>
+        <button type="submit" class="btn-p" id="fSubmit">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Save Phone
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ─── PHONE TEMPLATES ──────────────────────────────────────────────────────────
+const BRANDS = ['Apple','Samsung','Google','OnePlus','Nothing','Xiaomi','Huawei','Oppo','Sony','Motorola'];
+
+const MODELS = {
+  Apple: [
+    'iPhone 16 Pro Max','iPhone 16 Pro','iPhone 16 Plus','iPhone 16',
+    'iPhone 15 Pro Max','iPhone 15 Pro','iPhone 15 Plus','iPhone 15',
+    'iPhone 14 Pro Max','iPhone 14 Pro','iPhone 14 Plus','iPhone 14',
+    'iPhone 13 Pro Max','iPhone 13 Pro','iPhone 13','iPhone 13 mini',
+    'iPhone 12 Pro Max','iPhone 12 Pro','iPhone 12','iPhone 12 mini',
+    'iPhone SE (3rd gen)','iPhone SE (2nd gen)',
+    'iPhone 17 Air','iPhone 17 Pro Max','iPhone 17 Pro','iPhone 17',
+  ],
+  Samsung: [
+    'Galaxy S25 Ultra','Galaxy S25+','Galaxy S25',
+    'Galaxy S24 Ultra','Galaxy S24+','Galaxy S24','Galaxy S24 FE',
+    'Galaxy S23 Ultra','Galaxy S23+','Galaxy S23',
+    'Galaxy Z Fold 6','Galaxy Z Flip 6','Galaxy Z Fold 5','Galaxy Z Flip 5',
+    'Galaxy A55','Galaxy A35','Galaxy A15',
+    'Galaxy Note 20 Ultra','Galaxy Note 20',
+  ],
+  Google: [
+    'Pixel 9 Pro XL','Pixel 9 Pro','Pixel 9 Pro Fold','Pixel 9',
+    'Pixel 8 Pro','Pixel 8','Pixel 8a',
+    'Pixel 7 Pro','Pixel 7','Pixel 7a',
+    'Pixel 6 Pro','Pixel 6','Pixel 6a',
+  ],
+  OnePlus: [
+    'OnePlus 13','OnePlus 12','OnePlus 12R',
+    'OnePlus 11','OnePlus 10 Pro','OnePlus 10T',
+    'OnePlus Nord 4','OnePlus Nord 3','OnePlus Nord CE 4',
+  ],
+  Nothing: [
+    'Nothing Phone (3)','Nothing Phone (2a) Plus','Nothing Phone (2a)',
+    'Nothing Phone (2)','Nothing Phone (1)',
+  ],
+  Xiaomi: [
+    'Xiaomi 15 Ultra','Xiaomi 15 Pro','Xiaomi 15',
+    'Xiaomi 14 Ultra','Xiaomi 14 Pro','Xiaomi 14',
+    'Xiaomi 13 Ultra','Xiaomi 13 Pro','Xiaomi 13',
+    'Redmi Note 14 Pro+','Redmi Note 14 Pro','Redmi Note 13 Pro+',
+  ],
+  Huawei: [
+    'Huawei Pura 70 Ultra','Huawei Pura 70 Pro','Huawei Pura 70',
+    'Huawei Mate 60 Pro','Huawei Mate 50 Pro',
+    'Huawei P60 Pro','Huawei Nova 12',
+  ],
+  Oppo: [
+    'OPPO Find X8 Pro','OPPO Find X8','OPPO Find X7 Ultra',
+    'OPPO Reno 13 Pro','OPPO Reno 12 Pro','OPPO A3 Pro',
+  ],
+  Sony: [
+    'Xperia 1 VI','Xperia 5 VI','Xperia 10 VI',
+    'Xperia 1 V','Xperia 5 V','Xperia 10 V',
+  ],
+  Motorola: [
+    'Motorola Edge 50 Ultra','Motorola Edge 50 Pro','Motorola Edge 50',
+    'Moto G85','Moto G55','Moto G45',
+  ],
+};
+
+const FEAT_PRESETS = [
+  { label:'Face ID', icon:'<path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M7 12a5 5 0 0 1 5-5"/><path d="M12 17a5 5 0 0 0 5-5"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>' },
+  { label:'Touch ID', icon:'<path d="M12 10a2 2 0 0 1 2 2"/><path d="M10 12a2 2 0 0 1 2-2"/><path d="M8.5 9.5A4.5 4.5 0 0 1 12 8"/><path d="M12 8a4.5 4.5 0 0 1 4.5 4.5"/><path d="M6 12a6 6 0 0 1 6-6"/><path d="M6.5 17.5A8 8 0 0 1 4 12"/><path d="M12 4a8 8 0 0 1 8 8"/>' },
+  { label:'Dynamic Island', icon:'<rect x="8" y="3" width="8" height="5" rx="2.5"/>' },
+  { label:'Always-On Display', icon:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' },
+  { label:'ProMotion 120Hz', icon:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' },
+  { label:'True Tone', icon:'<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>' },
+  { label:'5G', icon:'<path d="m13 2-2 2.5h3L12 7"/><path d="M10 14v-3h4"/><path d="M6 16.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"/><path d="M20 16.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"/><path d="M15 13a5 5 0 0 0-6 0"/><path d="M17.5 10.8a9 9 0 0 0-11 0"/><path d="M5 19.5C5.5 18 6 15 6 13"/><path d="M19 19.5c-.5-1.5-1-4-1-6.5"/>' },
+  { label:'Wi-Fi 6E', icon:'<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>' },
+  { label:'USB-C', icon:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M9 9h6"/><path d="M9 15h6"/>' },
+  { label:'MagSafe', icon:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>' },
+  { label:'Wireless Charging', icon:'<path d="M18 7c0-5.333-8-5.333-8 0"/><path d="M10 7v14"/><path d="M6 21h12"/><path d="M18 21c0-5.333-8-5.333-8 0"/>' },
+  { label:'Water Resistant', icon:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>' },
+  { label:'eSIM', icon:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M15 2v6h-6l3-3"/>' },
+  { label:'Dual SIM', icon:'<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/>' },
+  { label:'S Pen', icon:'<path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14l-1.54 6.87L12 19.3"/>' },
+  { label:'Stylus Support', icon:'<path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>' },
+  { label:'Under-display Camera', icon:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>' },
+  { label:'Periscope Zoom', icon:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>' },
+  { label:'Titanium Frame', icon:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+  { label:'Ceramic Shield', icon:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>' },
+  { label:'Action Button', icon:'<circle cx="12" cy="12" r="10"/><polyline points="10 15 15 12 10 9"/>' },
+  { label:'Satellite SOS', icon:'<path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><path d="M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>' },
+];
+
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let editId=null, featsList=[], allAdmPhones=[];
+window._pf=[];
+
+// ─── THEME ─────────────────────────────────────────────────────────────────────
+(()=>{const t=localStorage.getItem('pbb-t')||'light';document.documentElement.setAttribute('data-theme',t);setThemeUI(t);})();
+function toggleTheme(){const c=document.documentElement.getAttribute('data-theme'),n=c==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('pbb-t',n);setThemeUI(n);}
+function setThemeUI(t){
+  const i=document.getElementById('thAdm'),l=document.getElementById('thLbl');if(!i)return;
+  if(t==='dark'){i.innerHTML='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';if(l)l.textContent='Dark mode';}
+  else{i.innerHTML='<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';if(l)l.textContent='Light mode';}
+}
+
+// ─── AUTH ──────────────────────────────────────────────────────────────────────
+async function checkAuth(){
+  try{const r=await fetch('/phones/api/admin/check');const d=await r.json();if(d.isAdmin){document.getElementById('ls').style.display='none';initAdm();}}catch(e){}
+}
+async function doLogin(){
+  const pw=document.getElementById('lpw').value;
+  try{
+    const r=await fetch('/phones/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+    if(r.ok){document.getElementById('ls').style.display='none';initAdm();}
+    else{document.getElementById('lerr').textContent='Incorrect password';setTimeout(()=>document.getElementById('lerr').textContent='',3000);}
+  }catch(e){document.getElementById('lerr').textContent='Connection error';}
+}
+async function doLogout(){await fetch('/phones/api/admin/logout',{method:'POST'});location.reload();}
+function initAdm(){loadStats();loadPhones();loadSettingsData();buildBrandPicker();}
+
+// ─── PAGES ─────────────────────────────────────────────────────────────────────
+function showP(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('page-'+name).classList.add('on');
+  document.getElementById('ni-'+name).classList.add('on');
+}
+
+// ─── STATS ─────────────────────────────────────────────────────────────────────
+async function loadStats(){
+  try{const r=await fetch('/phones/api/admin/stats');const d=await r.json();
+  document.getElementById('ds-tot').textContent=d.total;document.getElementById('ds-avl').textContent=d.available;
+  document.getElementById('ds-sol').textContent=d.sold;document.getElementById('ds-fea').textContent=d.featured;
+  document.getElementById('ds-brn').textContent=d.brands;}catch(e){}
+}
+
+// ─── PHONES TABLE ─────────────────────────────────────────────────────────────
+async function loadPhones(){
+  try{const r=await fetch('/phones/api/admin/phones');allAdmPhones=await r.json();renderTbl(allAdmPhones);}catch(e){}
+}
+function filterTbl(){const q=document.getElementById('admSrch').value.toLowerCase();renderTbl(allAdmPhones.filter(p=>p.title.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q)));}
+function renderTbl(ps){
+  const tb=document.getElementById('ptbody');
+  if(!ps.length){tb.innerHTML='<tr><td colspan="8" class="empty-r">No phones found.</td></tr>';return;}
+  tb.innerHTML=ps.map(p=>`
+    <tr>
+      <td><div class="th-c">
+        ${p.primary_image?`<img class="th-img" src="/phones/uploads/${p.primary_image}" alt="">`:`<div class="th-ph"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg></div>`}
+        <div>
+          <div style="font-weight:600;font-size:.82rem;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.title}</div>
+          <div style="font-size:.7rem;color:var(--text3);">${p.image_count||0} image${p.image_count!==1?'s':''}</div>
+        </div>
+      </div></td>
+      <td>${p.brand}</td>
+      <td>${p.storage||'—'}</td>
+      <td><span class="pill pill-gr">${p.condition}</span></td>
+      <td style="font-weight:700;">KES ${p.price.toLocaleString()}</td>
+      <td><button class="tog ${p.featured?'on':'off'}" onclick="togField(${p.id},'featured',this)"></button></td>
+      <td>
+        <span class="pill ${p.sold?'pill-r':'pill-g'}">
+          ${p.sold?`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Sold`:`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Available`}
+        </span>
+      </td>
+      <td><div class="t-acts">
+        <button class="ib" onclick="openForm(${p.id})" title="Edit"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="ib" onclick="togSold(${p.id})" title="${p.sold?'Mark Available':'Mark Sold'}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
+        <button class="ib del" onclick="delPhone(${p.id})" title="Delete"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+      </div></td>
+    </tr>`).join('');
+}
+async function togField(id,field,btn){
+  try{
+    const r=await fetch(`/phones/api/admin/phones/${id}/toggle`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({field})});
+    if(r.ok){const d=await r.json();btn.classList.toggle('on',!!d.value);btn.classList.toggle('off',!d.value);const p=allAdmPhones.find(x=>x.id===id);if(p)p[field]=d.value?1:0;loadStats();notif(field+' updated');}
+  }catch(e){}
+}
+async function togSold(id){
+  try{
+    const r=await fetch(`/phones/api/admin/phones/${id}/toggle`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({field:'sold'})});
+    if(r.ok){loadPhones();loadStats();notif('Status updated');}
+  }catch(e){}
+}
+async function delPhone(id){
+  if(!confirm('Delete this listing permanently?'))return;
+  try{const r=await fetch(`/phones/api/admin/phones/${id}`,{method:'DELETE'});if(r.ok){loadPhones();loadStats();notif('Deleted');}}catch(e){}
+}
+
+// ─── BRAND / MODEL PICKERS ────────────────────────────────────────────────────
+function buildBrandPicker(){
+  document.getElementById('brandPicker').innerHTML=BRANDS.map(b=>`
+    <button type="button" class="tmpl-btn" onclick="selectBrand('${b}')">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      ${b}
+    </button>`).join('');
+}
+function selectBrand(brand){
+  document.getElementById('f-brand').value=brand;
+  document.querySelectorAll('#brandPicker .tmpl-btn').forEach(b=>{b.style.background=b.textContent.trim()===brand?'var(--invert)':'';b.style.color=b.textContent.trim()===brand?'var(--inv-text)':'';});
+  showModelPicker(brand);
+  buildFeatPresets();
+}
+function showModelPicker(brand){
+  const models=MODELS[brand]||[];
+  const sec=document.getElementById('modelSection');
+  if(!models.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  document.getElementById('modelPicker').innerHTML=models.map(m=>`
+    <button type="button" class="tmpl-btn" onclick="selectModel('${m.replace(/'/g,"\\'")}')">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+      ${m}
+    </button>`).join('');
+}
+function selectModel(model){
+  document.getElementById('f-model').value=model;
+  document.querySelectorAll('#modelPicker .tmpl-btn').forEach(b=>{
+    const match=b.textContent.trim()===model;
+    b.style.background=match?'var(--invert)':'';b.style.color=match?'var(--inv-text)':'';
+  });
+}
+function onBrandChange(){
+  const b=document.getElementById('f-brand').value;
+  if(b)selectBrand(b);
+  else document.getElementById('modelSection').style.display='none';
+}
+
+// ─── BATTERY PREVIEW ──────────────────────────────────────────────────────────
+function battSVG(pct){
+  if(!pct||isNaN(pct))return'';
+  const n=Math.min(100,Math.max(0,parseInt(pct)));
+  const col=n<80?'#FF3B30':n<90?'#FF9F0A':'#30D158';
+  const fill=Math.round((n/100)*18);
+  return `<svg width="32" height="16" viewBox="0 0 32 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="1" width="27" height="14" rx="3" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.4"/>
+    <rect x="2.5" y="2.5" width="${fill}" height="11" rx="2" fill="${col}"/>
+    <path d="M30 6v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.4"/>
+  </svg><span style="color:${col};font-weight:700;">${n}%</span>`;
+}
+function updateBattPreview(){
+  const v=document.getElementById('f-batt').value;
+  document.getElementById('battPreview').innerHTML=battSVG(v);
+}
+
+// ─── FEATURE PRESETS ─────────────────────────────────────────────────────────
+function buildFeatPresets(){
+  document.getElementById('featPresets').innerHTML=FEAT_PRESETS.map((f,i)=>`
+    <button type="button" class="fp ${featsList.includes(f.label)?'used':''}" id="fp-${i}" onclick="togglePreset(${i})">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${f.icon}</svg>
+      ${f.label}
+    </button>`).join('');
+}
+function togglePreset(i){
+  const label=FEAT_PRESETS[i].label;
+  if(featsList.includes(label)){featsList=featsList.filter(x=>x!==label);}
+  else{featsList.push(label);}
+  renderFeats();buildFeatPresets();
+}
+function addFeat(e){if(e.key==='Enter'){e.preventDefault();addFeatBtn();}}
+function addFeatBtn(){const i=document.getElementById('f-fin'),v=i.value.trim();if(v&&!featsList.includes(v)){featsList.push(v);renderFeats();buildFeatPresets();}i.value='';}
+function remFeat(i){featsList.splice(i,1);renderFeats();buildFeatPresets();}
+function renderFeats(){document.getElementById('f-feats').innerHTML=featsList.map((f,i)=>`<span class="tag">${f}<button type="button" onclick="remFeat(${i})">×</button></span>`).join('');}
+
+// ─── FORM ──────────────────────────────────────────────────────────────────────
+function openForm(id){
+  editId=id;featsList=[];window._pf=[];
+  document.getElementById('phoneForm').reset();
+  document.getElementById('f-src').value='Dubai Stock';
+  document.getElementById('f-feats').innerHTML='';
+  document.getElementById('imgGrid').innerHTML='';
+  document.getElementById('battPreview').innerHTML='';
+  document.getElementById('modelSection').style.display='none';
+  document.querySelectorAll('.tmpl-btn').forEach(b=>{b.style.background='';b.style.color='';});
+  document.getElementById('fmTitle').textContent=id?'Edit Phone':'Add Phone';
+  document.getElementById('fSubmit').innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> ${id?'Save Changes':'Add Phone'}`;
+  buildFeatPresets();
+  if(id)loadForEdit(id);
+  document.getElementById('formModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+async function loadForEdit(id){
+  try{
+    const r=await fetch(`/phones/api/admin/phones/${id}`);const p=await r.json();
+    document.getElementById('f-brand').value=p.brand;
+    document.getElementById('f-model').value=p.model||p.title||'';
+    document.getElementById('f-storage').value=p.storage||'';
+    document.getElementById('f-cond').value=p.condition;
+    document.getElementById('f-color').value=p.color||'';
+    document.getElementById('f-price').value=p.price;
+    document.getElementById('f-batt').value=p.battery_health||'';
+    document.getElementById('f-src').value=p.source||'Dubai Stock';
+    document.getElementById('f-warr').value=p.warranty||'';
+    document.getElementById('f-desc').value=p.description||'';
+    document.getElementById('f-feat').checked=!!p.featured;
+    document.getElementById('f-sold').checked=!!p.sold;
+    updateBattPreview();
+    if(p.brand){selectBrand(p.brand);if(p.model||p.title)selectModel(p.model||p.title);}
+    featsList=Array.isArray(p.features)?[...p.features]:[];renderFeats();buildFeatPresets();
+    renderExImgs(p.images||[]);
+  }catch(e){}
+}
+function closeForm(){document.getElementById('formModal').classList.remove('open');document.body.style.overflow='';editId=null;}
+
+async function submitForm(e){
+  e.preventDefault();
+  const btn=document.getElementById('fSubmit');btn.disabled=true;
+  btn.innerHTML=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Saving…`;
+  const model=document.getElementById('f-model').value.trim();
+  const brand=document.getElementById('f-brand').value;
+  const storage=document.getElementById('f-storage').value;
+  // Build title from brand + model + storage
+  const titleParts=[brand,model,storage].filter(Boolean);
+  const title=titleParts.join(' ');
+  const body={
+    title,
+    brand,
+    model,
+    storage,
+    condition:document.getElementById('f-cond').value,
+    color:document.getElementById('f-color').value,
+    price:document.getElementById('f-price').value,
+    battery_health:document.getElementById('f-batt').value,
+    source:document.getElementById('f-src').value,
+    warranty:document.getElementById('f-warr').value,
+    description:document.getElementById('f-desc').value,
+    features:featsList,
+    featured:document.getElementById('f-feat').checked,
+    sold:document.getElementById('f-sold').checked,
+  };
+  try{
+    const url=editId?`/phones/api/admin/phones/${editId}`:'/phones/api/admin/phones';
+    const r=await fetch(url,{method:editId?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){
+      const d=await r.json();const phoneId=editId||d.id;
+      if(window._pf?.length)await uploadImgs(phoneId,window._pf);
+      window._pf=[];closeForm();loadPhones();loadStats();notif(editId?'Phone updated ✓':'Phone added ✓');
+    }else{
+      const err=await r.json().catch(()=>({}));
+      notif('Error: '+(err.error||r.status),true);
+    }
+  }catch(err){notif('Network error',true);}
+  btn.disabled=false;
+  btn.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> ${editId?'Save Changes':'Add Phone'}`;
+}
+
+// ─── IMAGES ───────────────────────────────────────────────────────────────────
+function handleDrop(e){e.preventDefault();document.getElementById('dropZ').classList.remove('drag');handleFiles(e.dataTransfer.files);}
+function handleFiles(files){
+  const existing=document.getElementById('imgGrid').querySelectorAll('.img-item').length;
+  const slots=15-existing;
+  const toAdd=Array.from(files).slice(0,slots);
+  window._pf=[...(window._pf||[]),...toAdd];
+  toAdd.forEach(f=>{
+    const rd=new FileReader();
+    rd.onload=ev=>{
+      const wrap=document.createElement('div');wrap.className='img-item pending';
+      const isFirst=!document.getElementById('imgGrid').querySelector('.img-item');
+      if(isFirst)wrap.classList.add('prim');
+      wrap.innerHTML=`<img src="${ev.target.result}"><div class="img-acts"><button type="button" class="ia-btn" onclick="remPending(this,'${f.name}')">Remove</button></div>${isFirst?'<div class="prim-lbl">Primary</div>':''}`;
+      document.getElementById('imgGrid').appendChild(wrap);
+    };rd.readAsDataURL(f);
+  });
+}
+function remPending(btn,name){btn.closest('.img-item').remove();window._pf=(window._pf||[]).filter(f=>f.name!==name);}
+function renderExImgs(imgs){
+  const g=document.getElementById('imgGrid');g.innerHTML='';
+  imgs.forEach(img=>{
+    const wrap=document.createElement('div');wrap.className=`img-item ${img.is_primary?'prim':''}`;
+    wrap.innerHTML=`<img src="/phones/uploads/${img.filename}" alt=""><div class="img-acts">${!img.is_primary?`<button type="button" class="ia-btn" onclick="setPrim(${img.id},this)">Set Primary</button>`:''}<button type="button" class="ia-btn" style="background:#FF3B30;color:white" onclick="delImg(${img.id},this)">Delete</button></div>${img.is_primary?'<div class="prim-lbl">Primary</div>':''}`;
+    g.appendChild(wrap);
+  });
+}
+async function setPrim(id,btn){
+  try{
+    const r=await fetch(`/phones/api/admin/images/${id}/primary`,{method:'PUT'});
+    if(r.ok){
+      document.querySelectorAll('.img-item').forEach(el=>{el.classList.remove('prim');el.querySelector('.prim-lbl')?.remove();});
+      const it=btn.closest('.img-item');it.classList.add('prim');
+      const l=document.createElement('div');l.className='prim-lbl';l.textContent='Primary';it.appendChild(l);
+      notif('Primary image set');
+    }
+  }catch(e){}
+}
+async function delImg(id,btn){
+  if(!confirm('Delete image?'))return;
+  try{const r=await fetch(`/phones/api/admin/images/${id}`,{method:'DELETE'});if(r.ok){btn.closest('.img-item').remove();notif('Image deleted');}}catch(e){}
+}
+async function uploadImgs(phoneId,files){
+  document.getElementById('uplInd').style.display='flex';
+  const fd=new FormData();files.forEach(f=>fd.append('images',f));
+  await fetch(`/phones/api/admin/phones/${phoneId}/images`,{method:'POST',body:fd});
+  document.getElementById('uplInd').style.display='none';
+}
+
+// ─── SETTINGS ──────────────────────────────────────────────────────────────────
+async function loadSettingsData(){
+  try{
+    const r=await fetch('/phones/api/admin/settings');const d=await r.json();
+    document.getElementById('s-biz').value=d.business_name||'';document.getElementById('s-wa').value=d.whatsapp_number||'';
+    document.getElementById('s-tag').value=d.tagline||'';document.getElementById('s-loc').value=d.location||'';
+  }catch(e){}
+}
+async function saveSettings(){
+  const body={business_name:document.getElementById('s-biz').value,whatsapp_number:document.getElementById('s-wa').value,tagline:document.getElementById('s-tag').value,location:document.getElementById('s-loc').value};
+  try{const r=await fetch('/phones/api/admin/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.ok)notif('Settings saved ✓');}catch(e){notif('Save failed',true);}
+}
+
+// ─── NOTIFICATION ─────────────────────────────────────────────────────────────
+function notif(msg,err=false){
+  const el=document.getElementById('notif');
+  el.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">${err?'<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>':'<polyline points="20 6 9 17 4 12"/>'}</svg>${msg}`;
+  el.className='notif show'+(err?' err':'');
+  setTimeout(()=>el.className='notif',3500);
+}
+
+checkAuth();
+</script>
+</body>
+</html>
