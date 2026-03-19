@@ -4,7 +4,7 @@ services:
     container_name: phonesbybeamer
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3000:3000"
+      - "${HOST_PORT:-3001}:3000"
     volumes:
       - ./data/db:/app/db
       - ./data/uploads:/app/uploads

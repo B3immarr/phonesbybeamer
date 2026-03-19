@@ -24,11 +24,17 @@ phonesbybeamer/
 └── package.json
 ```
 
+If `npm install` fails on Windows with `better-sqlite3`, `node-gyp`, or Visual Studio build errors, switch to Node 20 LTS and retry.
+
 ---
 
 ## Local Development
 
 ```bash
+# 0. Use Node 20 LTS
+# This project currently fails on Node 22 because better-sqlite3 falls back
+# to a native build on Windows.
+
 # 1. Install dependencies
 npm install
 
